@@ -142,23 +142,33 @@ SELECT * FROM ORDER_DETAILS;
 
 
 
+-- 1) Find out the top 3 customers with the most number of orders
 
+SELECT TOP 3 c.Name, COUNT(o.orderId) AS Total_Orders
+FROM CUSTOMERS c
+JOIN ORDERS o ON c.custId = o.custId
+GROUP BY c.custId, c.Name
+ORDER BY Total_Orders DESC;
 
+-- 2) Find the 2nd and 3rd most ordered dishes from all RESTAURANTS
 
+SELECT dishId, Total_Orders
+FROM (
+    SELECT dishId, COUNT(*) AS Total_Orders,
+           ROW_NUMBER() OVER (ORDER BY COUNT(*) DESC) AS rn
+    FROM ORDER_DETAILS
+    GROUP BY dishId
+) t
+WHERE rn IN (2,3);
 
+-- 3) Find the latest order of the most elderly customers
 
--- -- create
--- CREATE TABLE EMPLOYEE (
---   empId int,
---   name varchar(15),
---   dept varchar(10)
--- );
-
--- -- insert
--- INSERT INTO EMPLOYEE(empId,name,dept) VALUES (1, 'Clark', 'Sales');
--- INSERT INTO EMPLOYEE(empId,name,dept) VALUES (2, 'Dave', 'Accounting');
--- INSERT INTO EMPLOYEE(empId,name,dept) VALUES (3, 'Ava', 'Sales');
-
--- -- fetch 
--- SELECT * FROM EMPLOYEE WHERE dept = 'Sales';
--- GO
+SELECT c.Name, o.orderId, o.orderDate
+FROM CUSTOMERS c
+JOIN ORDERS o ON c.custId = o.custId
+WHERE c.Age = (SELECT MAX(Age) FROM CUSTOMERS)
+AND o.orderDate = (
+    SELECT MAX(o2.orderDate)
+    FROM ORDERS o2
+    WHERE o2.custId = c.custId
+);
