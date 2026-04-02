@@ -1,3 +1,11 @@
+
+-- 1) Find out the top 3 customers with the most number of orders
+-- 2) Find the 2nd and 3rd most ordered dishes from all RESTAURANTS
+-- 3) Find the latest order of the most elderly customers
+
+
+
+
 -- Creating the tables structure
 
 CREATE TABLE CUSTOMERS (
